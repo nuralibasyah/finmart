@@ -1,22 +1,75 @@
+{{ config(materialized="table") }}
+
 with
-    financial_report as (select * from {{ ref("stg_financial_report") }}),
+    daily_prices as (
 
-    daily_price as (select * from {{ ref("stg_daily_price") }})
+        select symbol, price_date, close_price from {{ ref("stg_daily_prices") }}
 
-select
-    financial_report.symbol,
-    financial_report.company_name,
-    financial_report.sector,
-    financial_report.period_end_date,
-    financial_report.filing_date,
-    financial_report.fiscal_year,
-    financial_report.quarter,
-    financial_report.revenue,
-    financial_report.net_income,
-    financial_report.eps_diluted,
-    daily_price.close_price
-from financial_report
-left join
-    daily_price
-    on financial_report.symbol = daily_price.symbol
-    and financial_report.filing_date = daily_price.price_date
+    ),
+
+    financial_reports as (
+
+        select
+            symbol,
+            period_end_date,
+            filing_date,
+            fiscal_year,
+            quarter,
+            revenue,
+            net_income,
+            eps_diluted
+
+        from {{ ref("stg_financial_report") }}
+
+    ),
+
+    ttm_reports as (
+
+        select
+            p.symbol,
+            p.price_date,
+            p.close_price,
+
+            f.period_end_date,
+            f.filing_date,
+            f.eps_diluted,
+
+            row_number() over (
+                partition by p.symbol, p.price_date order by f.period_end_date desc
+            ) as quarter_rank
+
+        from daily_prices p
+
+        left join
+            financial_reports f on p.symbol = f.symbol and f.filing_date <= p.price_date
+
+    ),
+
+    ttm_calculation as (
+
+        select symbol, price_date, close_price, sum(eps_diluted) as eps_ttm
+
+        from ttm_reports
+
+        where quarter_rank <= 4
+
+        group by symbol, price_date, close_price
+
+    ),
+
+    final as (
+
+        select
+            symbol,
+            price_date,
+            close_price,
+            eps_ttm,
+
+            case when eps_ttm > 0 then close_price / eps_ttm else null end as pe_ratio
+
+        from ttm_calculation
+
+    )
+
+select *
+from final

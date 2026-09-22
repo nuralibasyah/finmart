@@ -1,3 +1,4 @@
+{{ config(materialized="view") }}
 with source_data as (select * from {{ source("external_files", "FinancialReport") }})
 select
     upper("Symbol") as symbol,
