@@ -5,7 +5,7 @@ with
 
         select min(price_date) as min_date, max(price_date) as max_date
 
-        from {{ ref("stg_daily_prices") }}
+        from {{ ref("stg_daily_price") }}
 
     ),
 
