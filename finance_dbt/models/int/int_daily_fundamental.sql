@@ -3,7 +3,7 @@
 with
     daily_prices as (
 
-        select symbol, price_date, close_price from {{ ref("stg_daily_prices") }}
+        select symbol, price_date, close_price from {{ ref("stg_daily_price") }}
 
     ),
 
