@@ -1,10 +1,11 @@
 {{ config(materialized="table") }}
 
 with
-    company as (
+    current_company as (
 
-        select distinct symbol, company_name, sector
-        from {{ ref("stg_financial_report") }}
+        select symbol, company_name, sector
+        from {{ ref("snapshot_company") }}
+        where dbt_valid_to is null
 
     ),
 
@@ -15,7 +16,7 @@ with
             symbol,
             company_name,
             sector
-        from company
+        from current_company
 
     )
 

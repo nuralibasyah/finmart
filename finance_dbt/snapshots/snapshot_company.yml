@@ -1,0 +1,11 @@
+snapshots:
+  - name: snapshot_company
+
+    relation: ref('int_company')
+
+    config:
+      strategy: check
+      unique_key: symbol
+      check_cols:
+        - company_name
+        - sector
