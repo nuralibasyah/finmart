@@ -1,0 +1,13 @@
+unit_tests:
+  - name: test_pe_3y_avg_calculation
+    description: "Tests if the 3-year average P/E Ratio (pe_3y_avg) calculation is working correctly"
+    model: int_pe_statistics
+    given:
+      - input: ref('int_daily_fundamental')
+        rows:
+          - { symbol: "AAPL", pe_ratio: 20.0 }
+          - { symbol: "AAPL", pe_ratio: 25.0 }
+          - { symbol: "AAPL", pe_ratio: 30.0 }
+    expect:
+      rows:
+        - { symbol: "AAPL", pe_3y_avg: 25.0 }

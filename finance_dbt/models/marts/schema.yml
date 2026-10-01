@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_company
+    columns:
+      - name: company_key
+        tests:
+          - unique
+          - not_null
+      - name: symbol
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_daily_stocks
+    columns:
+      - name: company_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_company')
+              field: company_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: close_price
+        tests:
+          - not_null
+
+  - name: mart_pe_valuation
+    columns:
+      - name: symbol
+        tests:
+          - unique
+          - not_null
+      - name: valuation_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Relatively Cheap", "Relatively Expensive", "Normal"]
