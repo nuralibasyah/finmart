@@ -45,18 +45,7 @@ with
 
     classified as (
 
-        select
-            *,
-
-            case
-                when pe_zscore <= -1
-                then 'Relatively Cheap'
-
-                when pe_zscore >= 1
-                then 'Relatively Expensive'
-
-                else 'Normal'
-            end as valuation_status
+        select *, {{ get_valuation_status("pe_zscore") }} as valuation_status
 
         from latest_valuation
 

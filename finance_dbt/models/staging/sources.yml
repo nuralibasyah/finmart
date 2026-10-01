@@ -4,7 +4,7 @@ sources:
   - name: external_files
     meta:
       # Mendefinisikan path relatif dari dalam folder finance_dbt ke luar folder
-      external_location: ../{name}.csv
+      external_location: ../{name}*.csv
     tables:
       - name: DailyPrice
       - name: FinancialReport
