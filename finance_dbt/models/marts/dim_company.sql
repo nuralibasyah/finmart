@@ -12,7 +12,7 @@ with
     numbered as (
 
         select
-            row_number() over (order by symbol) as company_key,
+            {{ dbt_utils.generate_surrogate_key(["symbol"]) }} as company_key,
             symbol,
             company_name,
             sector

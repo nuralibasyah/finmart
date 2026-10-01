@@ -2,15 +2,11 @@
 
 with
     daily_fundamental as (
-
         select symbol, price_date, close_price, eps_ttm, pe_ratio
-
         from {{ ref("int_daily_fundamental") }}
-
     ),
 
     historical_pe as (
-
         select
             symbol,
             price_date,
@@ -35,19 +31,13 @@ with
         from daily_fundamental
 
         where pe_ratio is not null
-
     ),
 
     with_zscore as (
-
         select
-            *,
-            case
-                when pe_3y_std > 0 then (pe_ratio - pe_3y_avg) / pe_3y_std else null
-            end as pe_zscore
+            *, {{ calculate_zscore("pe_ratio", "pe_3y_avg", "pe_3y_std") }} as pe_zscore
 
         from historical_pe
-
     )
 
 select
